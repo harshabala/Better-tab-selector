@@ -5,9 +5,21 @@
     "type": "dropdown",
     "defaultValue": "balanced",
     "options": [
-      { "label": "Balanced", "value": "balanced" },
-      { "label": "High", "value": "high" }
+      {
+        "label": "Balanced",
+        "value": "balanced"
+      },
+      {
+        "label": "High",
+        "value": "high"
+      }
     ]
+  },
+  {
+    "property": "mod.legibletabs.keep_space_colours",
+    "label": "Keep Space colours when Zen isn't the active window",
+    "type": "checkbox",
+    "defaultValue": false
   },
   {
     "property": "mod.legibletabs.dim_unloaded",

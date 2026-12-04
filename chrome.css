@@ -48,22 +48,51 @@
   }
 }
 
-/* Inactive windows. With zen.view.grey-out-inactive-windows on, Zen swaps the
-   Space gradient for the system InactiveCaption grey when the window loses
-   focus, but leaves the light text of a dark Space. Re-derive the ink from
-   that grey instead, so text stays readable while another app is in front. */
-@media (-moz-pref("zen.view.grey-out-inactive-windows")) {
-  #navigator-toolbox:-moz-window-inactive {
-    --lt-ink: InactiveCaptionText;
+/* Inactive windows.
+   With zen.view.grey-out-inactive-windows on, Zen swaps the Space gradient
+   for the system InactiveCaption grey when another app is in front, but keeps
+   the dark Space's light, partly transparent text. Everything in the sidebar
+   and the Library then washes out.
+
+   Default: keep Zen's grey, and re-derive all chrome text from that grey.
+   Zen paints sidebar and Library text, icons and pills from --toolbox-textcolor
+   (via currentColor), so correcting that one variable fixes them together.
+   Icons go monochrome, as native macOS windows do when inactive. */
+@media (-moz-pref("zen.view.grey-out-inactive-windows")) and (not (-moz-pref("mod.legibletabs.keep_space_colours"))) {
+  :root:-moz-window-inactive {
+    --lt-inactive-ink: InactiveCaptionText;
+    --toolbox-textcolor: var(--lt-inactive-ink) !important;
+    --toolbar-color: var(--lt-inactive-ink) !important;
+  }
+  @supports (color: contrast-color(red)) {
+    :root:-moz-window-inactive { --lt-inactive-ink: contrast-color(InactiveCaption); }
+  }
+
+  :root:-moz-window-inactive #navigator-toolbox {
+    --lt-ink: var(--lt-inactive-ink);
     --lt-text-idle: color-mix(in oklab, var(--lt-ink) 85%, InactiveCaption);
     --lt-text-hover: var(--lt-ink);
     --lt-text-sel: var(--lt-ink);
     --lt-halo: none;
   }
-  @supports (color: contrast-color(red)) {
-    #navigator-toolbox:-moz-window-inactive {
-      --lt-ink: contrast-color(InactiveCaption);
+
+  /* Library: monochrome section icons, and a floor under Zen's faded labels. */
+  :root:-moz-window-inactive zen-library {
+    --zen-library-tab-icon-stroke: var(--lt-inactive-ink);
+    --zen-library-tab-icon-fill: color-mix(in oklab, var(--lt-inactive-ink) 22%, transparent);
+
+    & :is(.zen-library-empty, .zen-library-group h3, .zen-library-row-subtitle,
+          .zen-library-routing-destination, .zen-library-search-box img,
+          .zen-library-filter-button img, .zen-library-filter-chip img) {
+      opacity: 0.85 !important;
     }
+  }
+}
+
+/* Option: keep the Space colours in inactive windows instead of Zen's grey. */
+@media (-moz-pref("mod.legibletabs.keep_space_colours")) {
+  #zen-main-app-wrapper:-moz-window-inactive {
+    background: var(--zen-themed-toolbar-bg-transparent) !important;
   }
 }
 
