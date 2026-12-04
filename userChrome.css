@@ -1,0 +1,3 @@
+/* For local testing only. Put the whole legible-tabs folder inside your
+   profile's chrome/ folder, then add this line to chrome/userChrome.css: */
+@import url("legible-tabs/chrome.css");

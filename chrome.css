@@ -1,0 +1,113 @@
+/* Legible Tabs for Zen Browser
+   Readable tab titles, a quiet hover, a raised selected tab.
+
+   All colours derive from Zen's toolbar text colour (--toolbox-textcolor),
+   so tabs carry the current Space's tint. Light/dark comes from one source:
+   Zen's --toolbar-color-scheme, read through color-scheme and light-dark(). */
+
+#navigator-toolbox {
+  color-scheme: var(--toolbar-color-scheme, light dark);
+
+  /* Ink: Zen's tinted text colour, pushed toward black (light) or white (dark). */
+  --lt-pole: light-dark(rgb(0 0 0), rgb(255 255 255));
+  --lt-ink: color-mix(in oklab, var(--toolbox-textcolor, CanvasText) 62%, var(--lt-pole));
+
+  /* Text is opaque at every level. Translucent text loses contrast on
+     mid-tone, saturated Spaces; opaque mixes keep the full value. */
+  --lt-text-idle:  color-mix(in oklab, var(--lt-ink) 78%, var(--toolbox-textcolor, CanvasText));
+  --lt-text-hover: var(--lt-ink);
+  --lt-text-sel:   light-dark(var(--lt-ink), rgb(255 255 255));
+
+  /* Surfaces: the ink at low strength, so they share the Space hue. */
+  --lt-hover: color-mix(in oklab, var(--lt-ink) 6%, transparent);
+  --lt-press: color-mix(in oklab, var(--lt-ink) 10%, transparent);
+  --lt-multi: color-mix(in oklab, var(--lt-ink) 10%, transparent);
+  --lt-sel: light-dark(
+    rgb(255 255 255 / 0.78),
+    color-mix(in oklab, var(--lt-ink) 17%, transparent)
+  );
+
+  /* Selected depth. Light: hairline edge + 1px contact shadow.
+     Dark: hairline highlight on the top edge + deeper contact shadow. */
+  --lt-sel-shadow:
+    inset 0 0.5px 0 light-dark(transparent, color-mix(in oklab, var(--lt-ink) 16%, transparent)),
+    0 0 0 0.5px light-dark(color-mix(in oklab, var(--lt-ink) 9%, transparent), transparent),
+    0 1px 2px light-dark(rgb(0 0 0 / 0.07), rgb(0 0 0 / 0.28));
+}
+
+/* High contrast: full-strength ink, plus a soft halo behind light text so it
+   holds on bright, saturated Spaces (the same job macOS vibrancy does). */
+@media (-moz-pref("mod.legibletabs.contrast", "high")) {
+  #navigator-toolbox {
+    --lt-text-idle: var(--lt-ink);
+    --lt-halo: 0 0 2px light-dark(transparent, rgb(0 0 0 / 0.35));
+    /* On dark Spaces the selected pane deepens instead of lightening,
+       so white titles gain contrast rather than lose it. */
+    --lt-sel: light-dark(rgb(255 255 255 / 0.78), rgb(0 0 0 / 0.2));
+    --lt-hover: light-dark(color-mix(in oklab, var(--lt-ink) 6%, transparent), rgb(0 0 0 / 0.1));
+  }
+}
+
+#navigator-toolbox .tabbrowser-tab:not([zen-essential]) {
+  & .tab-label {
+    color: var(--lt-text-idle) !important;
+    opacity: 1 !important;
+    text-shadow: var(--lt-halo, none);
+    transition: color 220ms ease-out;
+  }
+
+  & .tab-background {
+    transition: background-color 220ms ease-out, box-shadow 220ms ease-out !important;
+  }
+
+  /* Hover comes in fast and leaves slowly, like a macOS source list. */
+  &:hover {
+    & .tab-label { color: var(--lt-text-hover) !important; transition-duration: 90ms; }
+    & .tab-background { transition-duration: 90ms !important; }
+    & .tab-close-button { color: var(--lt-text-hover) !important; }
+  }
+
+  &:hover:not([visuallyselected], [multiselected]) .tab-background {
+    background: var(--lt-hover) !important;
+  }
+
+  &:hover:active:not([visuallyselected]) .tab-background {
+    background: var(--lt-press) !important;
+    transition-duration: 0ms !important;
+  }
+
+  /* Other tabs in a multi-selection: a quieter, flat secondary state. */
+  &[multiselected]:not([visuallyselected]) {
+    & .tab-background { background: var(--lt-multi) !important; box-shadow: none !important; }
+    & .tab-label { color: var(--lt-text-hover) !important; }
+  }
+
+  &[visuallyselected] {
+    & .tab-background {
+      background: var(--lt-sel) !important;
+      box-shadow: var(--lt-sel-shadow) !important;
+    }
+    /* Keep Firefox's keyboard focus ring; drop only Zen's resting outline. */
+    &:not(.keyboard-focused-tab) .tab-background { outline: none !important; }
+    & .tab-label { color: var(--lt-text-sel) !important; }
+  }
+}
+
+@media (-moz-pref("mod.legibletabs.dim_unloaded")) {
+  #navigator-toolbox .tabbrowser-tab:not([zen-essential], [visuallyselected], :hover):is([pending], [discarded]) .tab-label {
+    color: color-mix(in oklab, var(--lt-ink) 55%, transparent) !important;
+  }
+}
+
+/* Folder titles and the New Tab row share the idle ink. */
+#navigator-toolbox .tab-group-label,
+#navigator-toolbox #tabs-newtab-button :is(.toolbarbutton-text, .toolbarbutton-icon) {
+  color: var(--lt-text-idle) !important;
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #navigator-toolbox .tabbrowser-tab :is(.tab-label, .tab-background) {
+    transition: none !important;
+  }
+}

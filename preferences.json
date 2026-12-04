@@ -1,0 +1,18 @@
+[
+  {
+    "property": "mod.legibletabs.contrast",
+    "label": "Text contrast",
+    "type": "dropdown",
+    "defaultValue": "balanced",
+    "options": [
+      { "label": "Balanced", "value": "balanced" },
+      { "label": "High", "value": "high" }
+    ]
+  },
+  {
+    "property": "mod.legibletabs.dim_unloaded",
+    "label": "Dim unloaded (sleeping) tabs",
+    "type": "checkbox",
+    "defaultValue": false
+  }
+]
